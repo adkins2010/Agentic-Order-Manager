@@ -1,0 +1,44 @@
+{
+  "server": {
+    "port": 18789
+  },
+  "hooks": {
+    "enabled": true,
+    "token": "change-me-hooks-token",
+    "mapping": {
+      "transform": "./litebot-transform.js"
+    }
+  },
+  "channels": [
+    {
+      "name": "telegram",
+      "type": "telegram",
+      "enabled": true,
+      "token": "${TELEGRAM_BOT_TOKEN}"
+    },
+    {
+      "name": "whatsapp",
+      "type": "whatsapp",
+      "enabled": false,
+      "verifyToken": "litebot-verify",
+      "accessToken": "${WHATSAPP_ACCESS_TOKEN}",
+      "phoneNumberId": "${WHATSAPP_PHONE_NUMBER_ID}"
+    }
+  ],
+  "cron": [
+    {
+      "name": "pending-order-reminders",
+      "schedule": "0 * * * *",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/webhook/openclaw/reminder",
+        "headers": {
+          "Authorization": "Bearer change-me-webhook-token",
+          "Content-Type": "application/json"
+        },
+        "body": {}
+      }
+    }
+  ]
+}
+

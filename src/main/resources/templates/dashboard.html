@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lite Company — Order Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:       #faf7f2;
+            --surface:  #ffffff;
+            --border:   #e8e0d4;
+            --text:     #2a1f14;
+            --muted:    #8a7a6a;
+            --accent:   #c8622a;
+            --accent2:  #4a7c59;
+            --wood:     #8b5e3c;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── Header ──────────────────────────────────────── */
+        header {
+            background: var(--text);
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            height: 68px;
+            gap: 20px;
+        }
+        .logo-text {
+            font-family: 'DM Serif Display', serif;
+            font-size: 22px;
+            color: #fff;
+            letter-spacing: 0.02em;
+        }
+        .logo-text span { color: #d4a97a; }
+        .header-divider { width: 1px; height: 24px; background: #ffffff30; }
+        .header-sub { font-size: 13px; color: #ffffff70; font-weight: 300; }
+        .header-right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+        .btn-ghost {
+            color: #ffffff90;
+            border: 1px solid #ffffff30;
+            background: transparent;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.15s;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .btn-ghost:hover { background: #ffffff15; color: #fff; }
+
+        /* ── Layout ──────────────────────────────────────── */
+        main { padding: 36px 40px; max-width: 1360px; margin: 0 auto; }
+
+        /* ── Page title ──────────────────────────────────── */
+        .page-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 30px;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+        .page-subtitle { font-size: 14px; color: var(--muted); margin-bottom: 32px; }
+
+        /* ── Stats ───────────────────────────────────────── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 14px;
+            margin-bottom: 36px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px 20px;
+        }
+        .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase;
+                      letter-spacing: 0.08em; font-weight: 500; margin-bottom: 8px; }
+        .stat-value { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text); }
+        .stat-card.accent .stat-value { color: var(--accent); }
+        .stat-card.green  .stat-value { color: var(--accent2); }
+        .stat-card.wood   .stat-value { color: var(--wood); }
+
+        /* ── Table section ───────────────────────────────── */
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .section-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 20px;
+        }
+        .pill {
+            background: var(--border);
+            color: var(--muted);
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        /* ── Orders table ────────────────────────────────── */
+        .table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: #f5f0e8; }
+        th {
+            text-align: left;
+            padding: 12px 18px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            font-weight: 600;
+        }
+        td {
+            padding: 14px 18px;
+            border-top: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: top;
+        }
+        tr:hover td { background: #fdf9f4; }
+
+        /* ── Status badges ───────────────────────────────── */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .badge-PENDING          { background: #fff3e0; color: #e65100; border: 1px solid #ffcc8080; }
+        .badge-CONFIRMED        { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf980; }
+        .badge-PREPARING        { background: #f3e5f5; color: #6a1b9a; border: 1px solid #ce93d880; }
+        .badge-OUT_FOR_DELIVERY { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a780; }
+        .badge-DELIVERED        { background: #e0f2f1; color: #00695c; border: 1px solid #80cbc480; }
+        .badge-CANCELLED        { background: #fce4ec; color: #b71c1c; border: 1px solid #f4849680; }
+
+        /* ── Source pill ─────────────────────────────────── */
+        .src {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 8px; border-radius: 5px;
+            font-size: 11px; font-weight: 600;
+        }
+        .src-TELEGRAM { background: #e3f2fd; color: #0288d1; }
+        .src-WHATSAPP { background: #e8f5e9; color: #2e7d32; }
+
+        /* ── Customer cell ───────────────────────────────── */
+        .cust-name  { font-weight: 500; color: var(--text); }
+        .cust-sub   { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .order-no   { font-family: monospace; font-weight: 600; font-size: 13px; color: var(--text); }
+        .amount     { font-weight: 600; color: var(--wood); }
+
+        /* ── Items list ──────────────────────────────────── */
+        .items { font-size: 12px; color: var(--muted); line-height: 1.6; }
+        .item-note { font-size: 11px; color: #b0a090; margin-top: 3px; font-style: italic; }
+
+        /* ── Status form ─────────────────────────────────── */
+        .status-form { display: flex; gap: 6px; align-items: center; }
+        .sel {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+        }
+        .sel:focus { outline: none; border-color: var(--wood); }
+        .btn-save {
+            background: var(--text);
+            color: #fff;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-save:hover { background: var(--wood); }
+
+        /* ── Empty state ─────────────────────────────────── */
+        .empty {
+            text-align: center; padding: 72px 32px; color: var(--muted);
+        }
+        .empty-icon { font-size: 48px; margin-bottom: 12px; }
+        .empty p { font-size: 15px; }
+
+        /* ── Timestamp ───────────────────────────────────── */
+        .ts { font-size: 12px; color: var(--muted); }
+
+        /* ── Footer ──────────────────────────────────────── */
+        footer {
+            text-align: center; padding: 32px;
+            font-size: 12px; color: var(--muted);
+        }
+        footer a { color: var(--muted); }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo-text">Lite<span>Company</span></div>
+    <div class="header-divider"></div>
+    <div class="header-sub">Order Management Dashboard</div>
+    <div class="header-right">
+        <a href="/dashboard" class="btn-ghost">⟳ Refresh</a>
+        <a href="/api/orders" class="btn-ghost">JSON API</a>
+    </div>
+</header>
+
+<main>
+    <div class="page-title">Orders</div>
+    <div class="page-subtitle">Incoming orders from Telegram &amp; WhatsApp bots</div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card accent">
+            <div class="stat-label">Total Orders</div>
+            <div class="stat-value" th:text="${totalOrders}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value" th:text="${pending}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Confirmed</div>
+            <div class="stat-value" th:text="${confirmed}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Preparing</div>
+            <div class="stat-value" th:text="${preparing}">0</div>
+        </div>
+        <div class="stat-card green">
+            <div class="stat-label">Delivered</div>
+            <div class="stat-value" th:text="${delivered}">0</div>
+        </div>
+        <div class="stat-card wood">
+            <div class="stat-label">Revenue (₴)</div>
+            <div class="stat-value" th:text="'₴' + ${#numbers.formatDecimal(revenue, 1, 0)}">₴0</div>
+        </div>
+    </div>
+
+    <!-- Orders table -->
+    <div class="section-header">
+        <div class="section-title">All Orders</div>
+        <span class="pill" th:text="${totalOrders}">0</span>
+    </div>
+
+    <div class="table-wrap">
+        <div th:if="${orders.isEmpty()}" class="empty">
+            <div class="empty-icon">🛏️</div>
+            <p>No orders yet. Start the bot and send a message!</p>
+        </div>
+
+        <table th:if="${!orders.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Source</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Update</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="order : ${orders}">
+                    <td class="order-no" th:text="${order.orderNumber}">TG-1001</td>
+                    <td>
+                        <div class="cust-name" th:text="${order.customerName}">Name</div>
+                        <div class="cust-sub" th:text="${order.customerPhone ?: 'No phone yet'}">Phone</div>
+                        <div class="cust-sub" th:text="${order.deliveryAddress ?: 'No address yet'}">Address</div>
+                    </td>
+                    <td>
+                        <span th:class="'src src-' + ${order.source}">
+                            <th:block th:if="${order.source == 'TELEGRAM'}">✈️ Telegram</th:block>
+                            <th:block th:if="${order.source == 'WHATSAPP'}">💬 WhatsApp</th:block>
+                        </span>
+                    </td>
+                    <td>
+                        <div class="items">
+                            <div th:each="item : ${order.items}"
+                                 th:text="${item.quantity} + 'x ' + ${item.productName} + ' (₴' + ${#numbers.formatDecimal(item.subtotal, 1, 0)} + ')'">
+                            </div>
+                        </div>
+                        <div th:if="${order.notes != null and !order.notes.isEmpty()}"
+                             class="item-note" th:text="'Note: ' + ${order.notes}">
+                        </div>
+                    </td>
+                    <td class="amount" th:text="'₴' + ${#numbers.formatDecimal(order.totalAmount, 1, 0)}">₴0</td>
+                    <td>
+                        <span th:class="'badge badge-' + ${order.status}" th:text="${order.status}">PENDING</span>
+                    </td>
+                    <td>
+                        <form th:action="'/dashboard/orders/' + ${order.id} + '/status'"
+                              method="post" class="status-form">
+                            <select name="status" class="sel">
+                                <option th:each="s : ${statuses}" th:value="${s}"
+                                        th:text="${s}" th:selected="${s == order.status}">
+                                </option>
+                            </select>
+                            <button type="submit" class="btn-save">Save</button>
+                        </form>
+                    </td>
+                    <td class="ts" th:text="${#temporals.format(order.createdAt, 'dd MMM, HH:mm')}">01 Jan</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer>
+    Auto-refreshes every 30s &bull;
+    <a href="https://lite.in.ua" target="_blank">lite.in.ua</a>
+</footer>
+
+<script>setTimeout(() => location.reload(), 30000);</script>
+</body>
+</html>
